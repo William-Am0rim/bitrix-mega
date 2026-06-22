@@ -15,7 +15,7 @@ class ExpensesController {
     }
     async findById(req, res) {
         try {
-            const { id } = req.params;
+            const id = req.params.id;
             const expense = await service.findById(id);
             res.json(expense);
         }
@@ -29,24 +29,29 @@ class ExpensesController {
     }
     async create(req, res) {
         try {
-            const { name, password } = req.body;
-            if (!name || !password) {
-                res.status(400).json({ message: "name and password are required" });
+            const { Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao } = req.body;
+            if (!Id_solicitacao || !Solicitante || !Loja || !Gestor_imediato || !Lancamento || Valor_reembolso === undefined || Valor_devolucao === undefined) {
+                res.status(400).json({ message: "Todos os campos são obrigatórios: Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao" });
                 return;
             }
-            const expense = await service.create(name, password);
+            const expense = await service.create({ Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao });
             res.status(201).json(expense);
         }
         catch (error) {
             console.log(error);
+            const prismaError = error;
+            if (prismaError.code === "P2002") {
+                res.status(409).json({ message: "Já existe uma despesa com esse Id_solicitacao ou Lancamento" });
+                return;
+            }
             res.status(500).json({ message: "Internal server error" });
         }
     }
     async update(req, res) {
         try {
-            const { id } = req.params;
-            const { name, password } = req.body;
-            const expense = await service.update(id, { name, password });
+            const id = req.params.id;
+            const { Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao } = req.body;
+            const expense = await service.update(id, { Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao });
             res.json(expense);
         }
         catch (error) {
@@ -54,12 +59,17 @@ class ExpensesController {
                 res.status(404).json({ message: error.message });
                 return;
             }
+            const prismaError = error;
+            if (prismaError.code === "P2002") {
+                res.status(409).json({ message: "Já existe uma despesa com esse Id_solicitacao ou Lancamento" });
+                return;
+            }
             res.status(500).json({ message: "Internal server error" });
         }
     }
     async delete(req, res) {
         try {
-            const { id } = req.params;
+            const id = req.params.id;
             await service.delete(id);
             res.status(204).send();
         }
