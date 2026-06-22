@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Expenses {
+  id              String   @id @default(uuid())
+  Id_solicitacao  String   @unique
+  Solicitante     String
+  Loja            String
+  Gestor_imediato String
+  Lancamento      String   @unique
+  Valor_reembolso Float
+  Valor_devolucao Float
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

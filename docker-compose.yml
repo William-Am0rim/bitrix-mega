@@ -1,0 +1,23 @@
+name: thorra_api
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: thorra_api_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: thorra_user
+      POSTGRES_PASSWORD: thorra_password
+      POSTGRES_DB: thorra_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - thorra_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thorra_user -d thorra_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  thorra_postgres_data:
