@@ -34,7 +34,13 @@ class ExpensesController {
                 res.status(400).json({ message: "Todos os campos são obrigatórios: Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao" });
                 return;
             }
-            const expense = await service.create({ Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao });
+            const valorReembolso = Number(Valor_reembolso);
+            const valorDevolucao = Number(Valor_devolucao);
+            if (isNaN(valorReembolso) || isNaN(valorDevolucao)) {
+                res.status(400).json({ message: "Valor_reembolso e Valor_devolucao devem ser números" });
+                return;
+            }
+            const expense = await service.create({ Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso: valorReembolso, Valor_devolucao: valorDevolucao });
             res.status(201).json(expense);
         }
         catch (error) {
@@ -51,7 +57,24 @@ class ExpensesController {
         try {
             const id = req.params.id;
             const { Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao } = req.body;
-            const expense = await service.update(id, { Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento, Valor_reembolso, Valor_devolucao });
+            const data = { Id_solicitacao, Solicitante, Loja, Gestor_imediato, Lancamento };
+            if (Valor_reembolso !== undefined) {
+                const v = Number(Valor_reembolso);
+                if (isNaN(v)) {
+                    res.status(400).json({ message: "Valor_reembolso deve ser um número" });
+                    return;
+                }
+                data.Valor_reembolso = v;
+            }
+            if (Valor_devolucao !== undefined) {
+                const v = Number(Valor_devolucao);
+                if (isNaN(v)) {
+                    res.status(400).json({ message: "Valor_devolucao deve ser um número" });
+                    return;
+                }
+                data.Valor_devolucao = v;
+            }
+            const expense = await service.update(id, data);
             res.json(expense);
         }
         catch (error) {
